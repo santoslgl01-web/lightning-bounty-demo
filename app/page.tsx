@@ -6,15 +6,65 @@ import { TodoItem, type Todo } from "@/components/TodoItem";
 
 export default function HomePage() {
   const [todos, setTodos] = useState<Todo[]>([
-    { id: "1", text: "Read the bounty spec", done: true },
-    { id: "2", text: "Add dark mode toggle", done: false },
+    {
+      id: "1",
+      text: "Read the bounty spec",
+      done: true,
+      reward: 100,
+      createdAt: "2023-01-01T10:00:00Z",
+    },
+    {
+      id: "2",
+      text: "Add dark mode toggle",
+      done: false,
+      reward: 200,
+      createdAt: "2023-01-02T12:00:00Z",
+    },
+    {
+      id: "3",
+      text: "Implement task sorting logic",
+      done: false,
+      reward: 150,
+      createdAt: "2023-01-03T14:00:00Z",
+    },
+    {
+      id: "4",
+      text: "Write unit tests for sorting",
+      done: false,
+      reward: 250,
+      createdAt: "2023-01-04T16:00:00Z",
+    },
   ]);
+  const [sortKey, setSortKey] = useState<"reward" | "createdAt" | "none">(
+    "none",
+  );
+
+  const sortedTodos = [...todos].sort((a, b) => {
+    if (sortKey === "reward") {
+      return b.reward - a.reward;
+    }
+    if (sortKey === "createdAt") {
+      return (
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+    }
+    return 0;
+  });
   const [input, setInput] = useState("");
 
   const add = () => {
     const text = input.trim();
     if (!text) return;
-    setTodos([...todos, { id: crypto.randomUUID(), text, done: false }]);
+    setTodos([
+      ...todos,
+      {
+        id: crypto.randomUUID(),
+        text,
+        done: false,
+        reward: 0,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
     setInput("");
   };
 
@@ -27,9 +77,26 @@ export default function HomePage() {
     <div className="space-y-6">
       <header className="flex items-baseline justify-between">
         <h1 className="text-3xl font-bold">Todos</h1>
-        <Link href="/settings" className="text-sm text-accent hover:underline">
-          settings
-        </Link>
+        <div className="flex items-center gap-2">
+          <label htmlFor="sort-by" className="text-sm">
+            Sort by:
+          </label>
+          <select
+            id="sort-by"
+            value={sortKey}
+            onChange={(e) =>
+              setSortKey(e.target.value as "reward" | "createdAt" | "none")
+            }
+            className="rounded border border-fg/20 bg-transparent px-2 py-1 text-sm"
+          >
+            <option value="none">None</option>
+            <option value="reward">Highest Reward</option>
+            <option value="createdAt">Newest First</option>
+          </select>
+          <Link href="/settings" className="text-sm text-accent hover:underline">
+            settings
+          </Link>
+        </div>
       </header>
 
       <div className="flex gap-2">
@@ -49,7 +116,7 @@ export default function HomePage() {
       </div>
 
       <ul>
-        {todos.map((t) => (
+        {sortedTodos.map((t) => (
           <TodoItem
             key={t.id}
             todo={t}

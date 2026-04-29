@@ -4,6 +4,8 @@ export interface Todo {
   id: string;
   text: string;
   done: boolean;
+  reward: number;
+  createdAt: string;
 }
 
 interface TodoItemProps {
